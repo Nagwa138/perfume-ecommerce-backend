@@ -14,7 +14,7 @@ SEED = 42
 rng = random.Random(SEED)
 
 print("=" * 60)
-print("  HOSSAM Beauty — Real Pharmacy & Cosmetic Seed")
+print("  H STORE — Real Pharmacy & Cosmetic Seed")
 print("  Drops & re-seeds: product, review, order_item, orders")
 print("=" * 60)
 confirm = input("  Type YES to continue: ").strip()

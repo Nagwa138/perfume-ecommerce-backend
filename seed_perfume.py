@@ -1,6 +1,6 @@
 """
 seed_perfume.py
-Deterministic seed for AURA perfume store.
+Deterministic seed for H STORE.
 Drops ONLY: product, review, order_item, orders tables.
 NEVER touches: admin_user, audit_log, settings, coupons.
 
@@ -20,7 +20,7 @@ rng = random.Random(SEED)
 
 # ── Safety guard ──────────────────────────────────────────────────────────────
 print("=" * 60)
-print("  AURA Perfume Store — Seed Script")
+print("  H STORE — Seed Script")
 print("  Drops & re-seeds: product, review, orders, order_item")
 print("  NOT touched:      admin_user, audit_log, settings, coupons")
 print("=" * 60)
@@ -1070,14 +1070,14 @@ print(f"  {review_count_total} reviews inserted.")
 # ── Seed coupons ──────────────────────────────────────────────────────────────
 print("Seeding coupons...")
 with Session(engine) as session:
-    for code, pct in [("WELCOME10", 10), ("AURA20", 20)]:
+    for code, pct in [("WELCOME10", 10), ("HSTORE20", 20)]:
         existing = session.exec(
             __import__("sqlmodel").select(Coupon).where(Coupon.code == code)
         ).first()
         if not existing:
             session.add(Coupon(code=code, percent=pct, active=True))
     session.commit()
-print("  Coupons WELCOME10 and AURA20 ready.")
+print("  Coupons WELCOME10 and HSTORE20 ready.")
 
 
 # ── Seed orders (~60 over 90 days) ───────────────────────────────────────────
@@ -1102,7 +1102,7 @@ with Session(engine) as session:
         coupon_code = ""
         discount_pct = 0
         if rng.random() < 0.25:
-            coupon_code, discount_pct = rng.choice([("WELCOME10", 10), ("AURA20", 20)])
+            coupon_code, discount_pct = rng.choice([("WELCOME10", 10), ("HSTORE20", 20)])
 
         subtotal = 0.0
         line_items: list[tuple[Product, dict, int]] = []

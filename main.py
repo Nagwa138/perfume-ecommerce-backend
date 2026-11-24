@@ -12,7 +12,7 @@ from auth import limiter
 
 SQLModel.metadata.create_all(engine)
 
-app = FastAPI(title="AURA Beauty API")
+app = FastAPI(title="H STORE API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -59,6 +59,8 @@ _FAMILY_CONCS: dict[str, list[str]] = {
 }
 
 TAXONOMY: dict[str, dict[str, list[str]]] = {g: _FAMILY_CONCS for g in GENDERS}
+
+_HIDDEN_TYPES: frozenset[str] = frozenset({"pharmacy"})
 
 
 # ── Per-product helpers ───────────────────────────────────────────────────────
@@ -163,7 +165,11 @@ def list_products(
     page_size:    int = Query(20, ge=1, le=100),
 ):
     with Session(engine) as s:
-        stmt = select(Product).where(Product.is_active == True)
+        stmt = (
+            select(Product)
+            .where(Product.is_active == True)
+            .where(Product.product_type.notin_(list(_HIDDEN_TYPES)))
+        )
 
         # SQL-side filters (indexed columns)
         if q:
@@ -248,13 +254,18 @@ def _get_product(s: Session, slug_or_id: str) -> Product:
 @app.get("/api/products/{slug}")
 def get_product(slug: str):
     with Session(engine) as s:
-        return _get_product(s, slug)
+        p = _get_product(s, slug)
+        if p.product_type in _HIDDEN_TYPES:
+            raise HTTPException(404, "Product not found")
+        return p
 
 
 @app.get("/api/products/{slug}/reviews")
 def get_reviews(slug: str):
     with Session(engine) as s:
         p = _get_product(s, slug)
+        if p.product_type in _HIDDEN_TYPES:
+            raise HTTPException(404, "Product not found")
         return s.exec(select(Review).where(Review.product_id == p.id)).all()
 
 
@@ -271,6 +282,8 @@ def add_review(slug: str, data: ReviewIn):
         raise HTTPException(400, "Rating must be 1–5")
     with Session(engine) as s:
         p = _get_product(s, slug)
+        if p.product_type in _HIDDEN_TYPES:
+            raise HTTPException(404, "Product not found")
         rv = Review(product_id=p.id, author=data.author, rating=data.rating,
                     title=data.title, body=data.body,
                     date=date.today().isoformat())
@@ -293,6 +306,7 @@ def get_top_reviews(limit: int = 9):
             .join(Product, Review.product_id == Product.id)
             .where(Review.rating >= 4)
             .where(Review.body != "")
+            .where(Product.product_type.notin_(list(_HIDDEN_TYPES)))
             .order_by(Review.id.desc())
             .limit(limit * 10)
         ).all()
@@ -314,6 +328,8 @@ def get_top_reviews(limit: int = 9):
 def get_product_variants(slug: str):
     with Session(engine) as s:
         p = _get_product(s, slug)
+        if p.product_type in _HIDDEN_TYPES:
+            raise HTTPException(404, "Product not found")
         return s.exec(select(ProductVariant).where(ProductVariant.product_id == p.id)).all()
 
 
@@ -321,11 +337,14 @@ def get_product_variants(slug: str):
 def related_products(slug: str):
     with Session(engine) as s:
         p = _get_product(s, slug)
+        if p.product_type in _HIDDEN_TYPES:
+            raise HTTPException(404, "Product not found")
         rows = s.exec(
             select(Product).where(
                 Product.family == p.family,
                 Product.id != p.id,
                 Product.is_active == True,
+                Product.product_type.notin_(list(_HIDDEN_TYPES)),
             )
         ).all()
         return rows[:8]

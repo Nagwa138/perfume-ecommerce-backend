@@ -8,6 +8,15 @@ from datetime import datetime, timedelta
 from sqlmodel import Session, select
 from models import engine, Product, Review
 
+print("=" * 60)
+print("  H STORE — Pharmacy Seed Append Script")
+print("  APPENDS pharmacy products — does NOT drop any tables")
+print("=" * 60)
+_confirm = input("  Type YES to continue: ").strip()
+if _confirm != "YES":
+    print("Aborted.")
+    raise SystemExit(0)
+
 SEED = 99
 rng = random.Random(SEED)
 

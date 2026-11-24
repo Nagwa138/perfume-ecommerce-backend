@@ -15,7 +15,7 @@ from models import AdminUser, engine
 
 
 def main() -> None:
-    print("=== AURA Perfume — Create Admin User ===")
+    print("=== H STORE — Create Admin User ===")
     username = input("Username: ").strip()
     if not username:
         print("Username cannot be empty.")

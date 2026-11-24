@@ -23,7 +23,7 @@ if not MOCK:
     client = anthropic.Anthropic(api_key=KEY)
 
 SYSTEM = (
-    "You are the AURA store admin assistant for a luxury beauty e-commerce shop "
+    "You are the H STORE admin assistant for a luxury beauty e-commerce shop "
     "selling fragrance, skincare, makeup, haircare, and body products. "
     "Use the tools to read and modify the product catalog. Never invent data. "
     "Before deleting a product, ask the admin to confirm; only pass confirmed=true after they explicitly say yes. "
